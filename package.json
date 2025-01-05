@@ -2,10 +2,13 @@
     "name": "reservation-system",
     "version": "1.0.0",
     "description": "reservation system for hospital session reservation and managing doctors appointments ",
+    "type":"module",
     "main": "index.js",
     "scripts": {
         "migrate": "node-pg-migrate",
-        "test": "test"
+        "test": "test",
+            "dev": "nodemon index.js" 
+
     },
     "author": "Youssef-Shehata",
     "license": "MIT",
@@ -16,6 +19,8 @@
         "pg-migrate": "^2.0.1"
     },
     "devDependencies": {
-        "node-pg-migrate": "^7.8.0"
+        "node-pg-migrate": "^7.8.0",
+        "nodemon": "^3.1.9"
     }
 }
+
