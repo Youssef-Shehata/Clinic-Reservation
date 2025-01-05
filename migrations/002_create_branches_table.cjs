@@ -1,6 +1,9 @@
 exports.up = (pgm) => {
     pgm.createTable('branches', {
-        branch_id: { type: 'SERIAL', primaryKey: true },
+        id: { type: 'SERIAL', primaryKey: true },
         branch_name: { type: 'VARCHAR(20)', notNull: true },
     });
 }
+exports.down = (pgm) => {
+  pgm.dropTable('branches');
+};

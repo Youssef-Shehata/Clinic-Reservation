@@ -1,6 +1,6 @@
 exports.up = (pgm) => {
   pgm.createTable('doctors', {
-    doctor_id: { type: 'SERIAL', primaryKey: true },
+    id: { type: 'SERIAL', primaryKey: true },
     first_name: { type: 'VARCHAR(50)', notNull: true },
     last_name: { type: 'VARCHAR(100)', notNull: true }, 
     img_url: { type: 'VARCHAR(255)', notNull: true }, 

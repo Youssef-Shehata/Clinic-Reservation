@@ -3,7 +3,7 @@ import pool from '../pool.js';
 const listenForNotifications = async () => {
     try {
         const client = await pool.connect();
-        await client.query('LISTEN working_hours_change');
+        await client.query('LISTEN reservations_change');
 
         client.on('notification', (msg) => {
             const payload = JSON.parse(msg.payload);

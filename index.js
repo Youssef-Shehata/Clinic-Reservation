@@ -1,4 +1,4 @@
-import listenForNotifications from './db/notifications/workinghours_listener.js';
+import listenForNotifications from './db/notifications/reservation_listener.js';
 import app from './app.js';
 import pg from 'pg';
 import 'dotenv/config';

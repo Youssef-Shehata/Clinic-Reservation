@@ -1,22 +1,21 @@
 exports.up = (pgm) => {
-  // Create the reservations table
   pgm.createTable('reservations', {
-    session_id: {
+    id : {
       type: 'INTEGER',
       notNull: true,
-      references: 'sessions(session_id)', 
+      references: 'sessions(id)', 
       onDelete: 'CASCADE',
     },
     doctor_id: {
       type: 'INTEGER',
       notNull: true,
-      references: 'doctors(doctor_id)', 
+      references: 'doctors(id)', 
       onDelete: 'CASCADE',
     },
     branch_id: {
       type: 'INTEGER',
       notNull: true,
-      references: 'branches(branch_id)',
+      references: 'branches(id)',
       onDelete: 'CASCADE',
     },
     date: {
