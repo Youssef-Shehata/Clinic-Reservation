@@ -18,7 +18,17 @@ const sessionController = {
         } catch (error) {
             res.status(500).json({ error: error.message });
         }
+    },
+    listTodaysSessions :async (req, res) => {
+        try {
+            const sessionData= req.body;
+            const sessions= await sessionService.getTodaysSessions(sessionData);
+            res.status(201).json(sessions);
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
     }
+
 }
 export default sessionController;
 

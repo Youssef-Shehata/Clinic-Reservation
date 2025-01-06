@@ -1,4 +1,3 @@
-import listenForNotifications from './db/notifications/reservation_listener.js';
 import app from './app.js';
 import pg from 'pg';
 import 'dotenv/config';
@@ -20,6 +19,5 @@ app.listen(port, () => {
   console.log(`Server is running on port ${port}`);
 });
 
-listenForNotifications();
 
 

@@ -10,6 +10,14 @@ const branchController = {
         } catch (error) {
             res.status(500).json({ error: error.message });
         }
+    },
+    getBranches: async (req, res) => {
+        try {
+            const branches= await branchService.listBranches();
+            res.status(201).json(branches);
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
     }
 }
 export default branchController;

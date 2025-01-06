@@ -10,6 +10,12 @@ exports.up = (pgm) => {
             references: 'workinghours(id)',
             onDelete: 'CASCADE',
         },
+        session_id: {
+            type: 'INTEGER',
+            notNull: true,
+            references: 'sessions(id)',
+            onDelete: 'CASCADE',
+        },
         date: {
             type: 'DATE',
             notNull: true,

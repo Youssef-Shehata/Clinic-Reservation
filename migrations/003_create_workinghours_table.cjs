@@ -20,7 +20,7 @@ exports.up = (pgm) => {
 
 
   pgm.addConstraint('workinghours', 'pk_workinghours_composite', {
-    primaryKey: ['id', 'doctor_id', 'branch_id', 'day'],
+    primaryKey: [ 'doctor_id', 'branch_id', 'day'],
   });
 
 };

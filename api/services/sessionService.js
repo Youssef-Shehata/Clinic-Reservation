@@ -10,6 +10,9 @@ const sessionService = {
     },
     insertSession: async (sessionData) => {
         return queryHandler.insert('sessions',sessionData);
+    },
+    getTodaysSessions: async (sessionData) => {
+        return queryHandler.findTodaysSessions(sessionData);
     }
 };
 
