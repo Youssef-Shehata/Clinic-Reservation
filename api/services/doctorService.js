@@ -23,7 +23,15 @@ const doctorService = {
     },
 
     deleteDoctor: async (id) => {
-        return queryHandler.delete('doctors', id);
+        try {
+            await queryHandler.delete('doctors', id);
+            await queryHandler.deleteWHByDoc(id);
+
+            console.log(`Doctor with ID ${id} deleted successfully.`);
+        } catch (error) {
+            console.error(`Error deleting doctor with ID ${id}:`, error);
+            throw error; 
+        }
     },
 };
 

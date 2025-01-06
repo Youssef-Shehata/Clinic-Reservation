@@ -26,7 +26,7 @@ exports.up = (pgm) => {
         },
     });
     pgm.addConstraint('reservations', 'reservations_date_time_unique', {
-        unique: ['date', 'time'],
+        unique: ['workinghours_id','date', 'time'],
     });
 
     pgm.addConstraint('reservations', 'chk_time_interval', {

@@ -27,9 +27,8 @@ const DoctorsPage = () => {
     const handleDeleteDoctor = async (id) => {
 
         setDoctors(doctors.filter((doctor) => doctor.id !== id));
-        axios.delete('http://localhost:8080/doctors', {params:{id:id}})
-            .then((response) => {
-                setDoctors(response.data);
+        axios.delete(`http://localhost:8080/doctors/${id}`)
+            .then((_) => {
             })
             .catch((error) => console.error('Error fetching doctors:', error));
     };

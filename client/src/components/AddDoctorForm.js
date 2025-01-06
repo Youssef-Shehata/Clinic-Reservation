@@ -42,7 +42,7 @@ const DoctorForm = () => {
     // Handle form input changes
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        setFormData({ ...formData, [name]: value });
+        setFormData({ ...formData, [name]: value.trimEnd().toLowerCase()});
     };
 
     // Handle branch component changes
@@ -106,7 +106,7 @@ const DoctorForm = () => {
                 <input
                     type="text"
                     name="first_name"
-                    value={formData.first_name}
+                    value={formData.first_name.toLowerCase().trimEnd()}
                     onChange={handleInputChange}
                     required
                 />
@@ -116,7 +116,7 @@ const DoctorForm = () => {
                 <input
                     type="text"
                     name="last_name"
-                    value={formData.last_name}
+                    value={formData.last_name.toLowerCase().trimEnd()}
                     onChange={handleInputChange}
                     required
                 />

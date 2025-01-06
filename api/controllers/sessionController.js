@@ -21,8 +21,10 @@ const sessionController = {
     },
     listTodaysSessions :async (req, res) => {
         try {
-            const sessionData= req.body;
+            const sessionData= req.params;
             const sessions= await sessionService.getTodaysSessions(sessionData);
+
+            console.log(sessions)
             res.status(201).json(sessions);
         } catch (error) {
             res.status(500).json({ error: error.message });

@@ -33,7 +33,60 @@ nav ul li a:hover {
   text-decoration: underline;
 }
 
+.table{
+    display: grid
+;
+    gap: 3px;
+    border-radius: 2px;
+    align-content: center;
+    align-items: center;
+    justify-items: center;
+    margin: 10px;
+  }
+.card{
+    display: flex
+;
+    justify-content: space-around;
+    align-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-direction: row;
+    background: #8bdac5;
+    width: 90%;
+    border-radius: 12px;
+    padding-inline: 16px;
+    margin: 1px;
+      }
+.card *{
+        padding: 5px;
+    background: #b0afaf;
+    border-radius: 42px;
+    padding-inline: 18px;
+    width: 12vw;
+    justify-content: center;
+    display: flex
+;
+    height: 3vh;
+    align-items: center;
+    min-width: fit-content;
+  }
+
+.ss{
+        padding: 5px;
+    background: #3c3c3c;
+    border-radius: 12px;
+    padding-inline: 18px;
+    width: 12vw;
+    justify-content: center;
+    display: flex
+;
+    height: 3vh;
+    align-items: center;
+    min-width: fit-content;
+    color: white;
+  }
 .doctors-page {
+
   padding: 20px;
 }
 

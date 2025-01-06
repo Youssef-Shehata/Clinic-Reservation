@@ -39,6 +39,11 @@ class QueryHandler {
         return this.executeQuery(query, [id]);
     }
 
+    async deleteWHByDoc(id) {
+        const query = `DELETE FROM workinghours WHERE doctor_id = $1 RETURNING *`;
+        return this.executeQuery(query, [id]);
+    }
+
     async findById(table, id) {
         const query = `select * FROM ${table} WHERE id= $1`;
         return this.executeQuery(query, [id]);
@@ -78,23 +83,56 @@ class QueryHandler {
         return this.executeQuery(query, [branch, day]);
     }
     async insertReservation(resData) {
-        const { workinghours_id, date, time, session_id } = resData;
-        console.log(resData);
+        const { branch_id, doctor, date, time, session_id } = resData;
 
-        const client = await this.getClient();
+
+        const firstName = doctor.split(' ')[0]; // Split by space and take the first part
+
+
+        console.log("reserving", branch_id, doctor, date, time, session_id , firstName)
+        const client = await this.pool.connect();
 
         try {
             await client.query('BEGIN');
 
-            const query = `
-                  insert into reservations (workinghours_id, session_id, date, time)
-                  values ($1, $2, $3, $4);
-                `;
+            const doctorQuery = `
+              SELECT id
+              FROM doctors
+              WHERE first_name =$1;
+            `;
+            const doctorResult = await client.query(doctorQuery, [firstName.trim().toLowerCase()]);
 
-            await client.query(query, [workinghours_id, session_id, date, time]);
+            if (doctorResult.rows.length === 0) {
+                throw new Error(`Doctor "${doctor}" not found`);
+            }
+
+            const doctor_id = doctorResult.rows[0].id;
+
+            const dayOfWeek = new Date(date).getDay();
+            const workingHoursQuery = `
+                  SELECT id
+                  FROM workinghours
+                  WHERE doctor_id = $1
+                    AND branch_id = $2
+                    AND day = $3;
+                `;
+            const workingHoursResult = await client.query(workingHoursQuery, [doctor_id, branch_id, dayOfWeek]);
+
+            if (workingHoursResult.rows.length === 0) {
+                throw new Error(`No working hours found for doctor "${doctor}" at branch "${branch_id}" on day "${dayOfWeek}"`);
+            }
+
+            const workinghours_id = workingHoursResult.rows[0].id;
+
+            const insertQuery = `
+      INSERT INTO reservations (workinghours_id, session_id, date, time)
+      VALUES ($1, $2, $3, $4);
+    `;
+            await client.query(insertQuery, [workinghours_id, session_id, date, time]);
 
             await client.query('COMMIT');
             console.log('Reservation inserted successfully');
+            return { message: 'Working hours added successfully' };
         } catch (error) {
             await client.query('ROLLBACK');
             console.error('Error inserting reservation:', error);
@@ -120,6 +158,7 @@ class QueryHandler {
     async findTodaysSessions(sessionData) {
         const { date } = sessionData
 
+        console.log(date)
         const query = `
           select d.first_name,d.last_name, s.session_type, s.session_price ,r.time,b.branch_name
           FROM reservations r 
@@ -138,14 +177,29 @@ class QueryHandler {
 
 
     async findDoctorByBranchDayAndTime(doctorData) {
-        const { branch_name, time, day } = doctorData
-        console.log("AAAAAAH", branch_name, time, day)
-        const query = `
-          select d.first_name, d.last_name
-          from doctors d
-        `;
+        const { branch_name, time, day, date } = doctorData
+        console.log("AAAAAAH", branch_name, time, day, date)
 
-        return this.executeQuery(query, []);
+        const query = `
+            SELECT d.first_name, d.last_name
+            FROM doctors d
+            JOIN workinghours w ON d.id = w.doctor_id
+            JOIN branches b ON b.id = w.branch_id
+            WHERE w.day = $2
+              AND w.start_time <= $3
+              AND w.end_time > $3
+              AND b.branch_name = $1
+              AND NOT EXISTS (
+                SELECT 1
+                FROM reservations r
+                WHERE r.date = $4
+                  AND r.time = $3
+                  AND r.workinghours_id = w.id
+              );
+          `;
+
+
+        return this.executeQuery(query, [branch_name, day, time, date]);
 
 
 
@@ -197,6 +251,7 @@ class QueryHandler {
             await client.query('BEGIN');
             const addDoctorQuery = `
                   insert into doctors(
+                    id,
                     first_name,
                     last_name,
                     img_url,
@@ -204,10 +259,10 @@ class QueryHandler {
                     phone_number,
                     password
                   )
-                  values ($1, $2, $3, $4, $5, $6);
+                  values ($1, $2, $3, $4, $5, $6,$7);
                 `;
 
-            const docValues = [first_name, last_name, img_url, email, phone_number, password];
+            const docValues = [doctor_id, first_name, last_name, img_url, email, phone_number, password];
             await client.query(addDoctorQuery, docValues);
 
 

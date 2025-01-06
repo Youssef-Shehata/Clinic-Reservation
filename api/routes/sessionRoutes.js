@@ -7,5 +7,6 @@ const router = express.Router();
 router.get('/', sessionController.listSessions);
 router.post('/', sessionController.addSession);
 
-router.get('/today', sessionController.listTodaysSessions);
+router.get('/:date', sessionController.listTodaysSessions);
 export default router;
+

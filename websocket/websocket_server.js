@@ -98,7 +98,7 @@ socket.on('connection', async (ws) => {
             try {
                 const date = new Date(data.date);
                 const day = date.getDay();
-                const doctors = await queryHandler.findDoctorByBranchDayAndTime({ branch_name: data.branch, day: day, time: data.time });
+                const doctors = await queryHandler.findDoctorByBranchDayAndTime({ branch_name: data.branch, day: day, time: data.time ,date:data.date});
                 console.log("docc", doctors)
                 const docs = doctors.map(d => d.first_name + " " + d.last_name)
                 ws.send(JSON.stringify({ type: 'DOCTORS', data: docs }));
