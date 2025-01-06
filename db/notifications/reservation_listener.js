@@ -6,25 +6,12 @@ const listenForNotifications = async () => {
         await client.query('LISTEN reservations_change');
 
         client.on('notification', (msg) => {
-            const payload = JSON.parse(msg.payload);
+            const payload = msg.payload
             console.log('Received notification:', payload);
+        })
 
-            switch (payload.operation) {
-                case 'INSERT':
-                    console.log('New working hours inserted:', payload);
-                    break;
-                case 'UPDATE':
-                    console.log('Working hours updated:', payload);
-                    break;
-                case 'DELETE':
-                    console.log('Working hours deleted:', payload);
-                    break;
-                default:
-                    console.log('Unknown operation:', payload.operation);
-            }
-        });
 
-    } catch (error) {
+        } catch (error) {
         console.error('Error setting up notification listener:', error);
     }
 };

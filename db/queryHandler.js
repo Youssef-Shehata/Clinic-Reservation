@@ -49,10 +49,49 @@ class QueryHandler {
         return this.executeQuery(query);
     }
 
+    async findWHByDay(day) {
+        const query = `SELECT * FROM workinghours where day=$1`;
+        return this.executeQuery(query, [day]);
+    }
+
+    async findWHByTime(time) {
+        console.log(time)
+        const query = `SELECT * FROM workinghours WHERE start_time <= $1::TIME AND end_time > $1::TIME;
+`;
+
+        return this.executeQuery(query, [time]);
+    }
 
 
+    async findWHByBranch(branch) {
+        console.log(branch)
+        const query = `SELECT * FROM workinghours w join branches b on w.branch_id=b.id where b.branch_name=$1 `;
+        return this.executeQuery(query, [branch]);
+    }
+
+    async insertReservation(resData) {
+        const { workinghours_id, date, time } = resData
+        console.log(resData)
+        const query = `insert into reservations(
+                      workinghours_id,date,time
+                  )
+                  VALUES ($1, $2, $3);
+                `;
+        return this.executeQuery(query, [workinghours_id, date, time]);
+
+    }
 
 
+    async findReservationByDate(date) {
+        console.log(date)
+        const query = `SELECT * FROM reservations where date=$1 `;
+        return this.executeQuery(query, [date]);
+    }
+
+    async findAllReservations() {
+        const query = `SELECT * FROM reservations  `;
+        return this.executeQuery(query, []);
+    }
 
 
 
@@ -164,6 +203,8 @@ class QueryHandler {
             client.release();
         }
     }
+
+
 
 
 }

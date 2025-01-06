@@ -1,7 +1,7 @@
 exports.up = (pgm) => {
 
   pgm.createTable('workinghours', {
-    id: { type: 'SERIAL', notNull: true },
+      id: { type: 'SERIAL', notNull: true ,unique:true},
     branch_id: { type: 'INTEGER', notNull: true },
     doctor_id: { type: 'INTEGER', notNull: true },
     start_time: { type: 'TIME', notNull: true },

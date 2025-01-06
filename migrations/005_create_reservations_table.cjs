@@ -1,42 +1,33 @@
 exports.up = (pgm) => {
-  pgm.createTable('reservations', {
-    id : {
-      type: 'INTEGER',
-      notNull: true,
-      references: 'sessions(id)', 
-      onDelete: 'CASCADE',
-    },
-    doctor_id: {
-      type: 'INTEGER',
-      notNull: true,
-      references: 'doctors(id)', 
-      onDelete: 'CASCADE',
-    },
-    branch_id: {
-      type: 'INTEGER',
-      notNull: true,
-      references: 'branches(id)',
-      onDelete: 'CASCADE',
-    },
-    date: {
-      type: 'DATE',
-      notNull: true,
-    },
-    time: {
-      type: 'TIMESTAMP',
-      notNull: true,
-    },
-  });
+    pgm.createTable('reservations', {
+        id: {
+            type: 'SERIAL',
+            notNull: true,
+        },
+        workinghours_id: {
+            type: 'INTEGER',
+            notNull: true,
+            references: 'workinghours(id)',
+            onDelete: 'CASCADE',
+        },
+        date: {
+            type: 'DATE',
+            notNull: true,
+        },
+        time: {
+            type: 'TIME',
+            notNull: true,
+        },
+    });
+    pgm.addConstraint('reservations', 'reservations_date_time_unique', {
+        unique: ['date', 'time'],
+    });
 
-  pgm.addConstraint('reservations', 'chk_time_interval', {
-    check: `EXTRACT(MINUTE FROM time) IN (0, 30) AND EXTRACT(SECOND FROM time) = 0`,
-  });
-
-  pgm.addConstraint('reservations', 'pk_reservations_composite', {
-    primaryKey: ['session_id', 'doctor_id', 'branch_id', 'date', 'time'],
-  });
+    pgm.addConstraint('reservations', 'chk_time_interval', {
+        check: `EXTRACT(MINUTE FROM time) IN (0, 30) AND EXTRACT(SECOND FROM time) = 0`,
+    });
 };
 
 exports.down = (pgm) => {
-  pgm.dropTable('reservations');
+    pgm.dropTable('reservations');
 };
