@@ -11,7 +11,7 @@ const pool = new pg.Pool({
   port: process.env.DB_PORT,
   max: 10, 
   idleTimeoutMillis: 30000, 
-  connectionTimeoutMillis:  2000, // add a default that is agreed upon between front and back
+  connectionTimeoutMillis:  2000, 
 });
 
 export default pool;

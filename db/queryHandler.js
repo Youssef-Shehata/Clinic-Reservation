@@ -19,7 +19,7 @@ class QueryHandler {
         const values = Object.values(data);
         const placeholders = values.map((_, index) => `$${index + 1}`).join(', ');
 
-        const query = `insert into ${table} (${columns}) values (${placeholders}) RETURNING *`;
+        const query = `insert into ${table} (${columns}) values (${placeholders}) returning *`;
         return this.executeQuery(query, values);
     }
 
@@ -30,34 +30,34 @@ class QueryHandler {
         const values = Object.values(data);
         values.push(id);
 
-        const query = `update ${table} SET ${updates} WHERE id = $${values.length} RETURNING *`;
+        const query = `update ${table} set ${updates} where id = $${values.length} returning *`;
         return this.executeQuery(query, values);
     }
 
     async delete(table, id) {
-        const query = `DELETE FROM ${table} WHERE id = $1 RETURNING *`;
+        const query = `delete  from ${table} where id = $1 returning *`;
         return this.executeQuery(query, [id]);
     }
 
     async deleteWHByDoc(id) {
-        const query = `DELETE FROM workinghours WHERE doctor_id = $1 RETURNING *`;
+        const query = `delete from workinghours where doctor_id = $1 returning *`;
         return this.executeQuery(query, [id]);
     }
 
     async findById(table, id) {
-        const query = `select * FROM ${table} WHERE id= $1`;
+        const query = `select * from ${table} where id= $1`;
         return this.executeQuery(query, [id]);
     }
 
     async findAll(table) {
-        const query = `select * FROM ${table}`;
+        const query = `select * from ${table}`;
         return this.executeQuery(query);
     }
 
 
     async findWHByTime(time) {
         console.log(time)
-        const query = `select * FROM workinghours WHERE start_time <= $1::TIME AND end_time > $1::TIME;
+        const query = `select * from workinghours where start_time <= $1::TIME AND end_time > $1::TIME;
 `;
 
         return this.executeQuery(query, [time]);
@@ -66,17 +66,18 @@ class QueryHandler {
 
     async findWHByBranch(branch) {
         console.log(branch)
-        const query = `select * FROM workinghours w join branches b on w.branch_id=b.id where b.branch_name=$1 `;
+        const query = `select * from workinghours w join branches b on w.branch_id=b.id where b.branch_name=$1 `;
         return this.executeQuery(query, [branch]);
     }
 
 
     async findWHByDay(day) {
-        const query = `select * FROM workinghours where day=$1 `;
+        const query = `select * from workinghours where day=$1 `;
         return this.executeQuery(query, [day]);
     }
     async findWHByBranchAndDay(branch, day) {
-        const query = `select w.start_time, w.end_time , r.time FROM workinghours w
+        const query = `select w.start_time, w.end_time , r.time from workinghours w
+
         left join branches b on w.branch_id=b.id 
         left join reservations r on r.workinghours_id = w.id
         where b.branch_name=$1 and w.day=$2`;
@@ -86,10 +87,10 @@ class QueryHandler {
         const { branch_id, doctor, date, time, session_id } = resData;
 
 
-        const firstName = doctor.split(' ')[0]; // Split by space and take the first part
+        const firstName = doctor.split(' ')[0];
 
 
-        console.log("reserving", branch_id, doctor, date, time, session_id , firstName)
+        console.log("reserving", branch_id, doctor, date, time, session_id, firstName)
         const client = await this.pool.connect();
 
         try {
@@ -97,8 +98,8 @@ class QueryHandler {
 
             const doctorQuery = `
               SELECT id
-              FROM doctors
-              WHERE first_name =$1;
+              from doctors
+              where first_name =$1;
             `;
             const doctorResult = await client.query(doctorQuery, [firstName.trim().toLowerCase()]);
 
@@ -111,8 +112,8 @@ class QueryHandler {
             const dayOfWeek = new Date(date).getDay();
             const workingHoursQuery = `
                   SELECT id
-                  FROM workinghours
-                  WHERE doctor_id = $1
+                  from workinghours
+                  where doctor_id = $1
                     AND branch_id = $2
                     AND day = $3;
                 `;
@@ -125,8 +126,8 @@ class QueryHandler {
             const workinghours_id = workingHoursResult.rows[0].id;
 
             const insertQuery = `
-      INSERT INTO reservations (workinghours_id, session_id, date, time)
-      VALUES ($1, $2, $3, $4);
+      insert into reservations (workinghours_id, session_id, date, time)
+      values($1, $2, $3, $4);
     `;
             await client.query(insertQuery, [workinghours_id, session_id, date, time]);
 
@@ -144,12 +145,12 @@ class QueryHandler {
 
     async findReservationByDate(date) {
         console.log(date)
-        const query = `select * FROM reservations where date=$1 `;
+        const query = `select * from reservations where date=$1 `;
         return this.executeQuery(query, [date]);
     }
 
     async findAllReservations() {
-        const query = `select * FROM reservations  `;
+        const query = `select * from reservations  `;
         return this.executeQuery(query, []);
     }
 
@@ -161,12 +162,12 @@ class QueryHandler {
         console.log(date)
         const query = `
           select d.first_name,d.last_name, s.session_type, s.session_price ,r.time,b.branch_name
-          FROM reservations r 
+          from reservations r 
           join workinghours w on w.id = r.workinghours_id
           JOIN doctors d ON d.id = w.doctor_id 
           JOIN branches b ON b.id = w.branch_id 
           JOIN sessions s ON s.id = r.session_id 
-          WHERE r.date = $1
+          where r.date = $1
             `;
         return this.executeQuery(query, [date]);
     }
@@ -182,17 +183,17 @@ class QueryHandler {
 
         const query = `
             SELECT d.first_name, d.last_name
-            FROM doctors d
+            from doctors d
             JOIN workinghours w ON d.id = w.doctor_id
             JOIN branches b ON b.id = w.branch_id
-            WHERE w.day = $2
+            where w.day = $2
               AND w.start_time <= $3
               AND w.end_time > $3
               AND b.branch_name = $1
               AND NOT EXISTS (
                 SELECT 1
-                FROM reservations r
-                WHERE r.date = $4
+                from reservations r
+                where r.date = $4
                   AND r.time = $3
                   AND r.workinghours_id = w.id
               );
@@ -271,8 +272,8 @@ class QueryHandler {
                 for (const day of days) {
                     const conflictQuery = `
                           select 1
-                          FROM workinghours
-                          WHERE doctor_id = $1
+                          from workinghours
+                          where doctor_id = $1
                             AND day = $2;
                         `;
                     const conflictResult = await client.query(conflictQuery, [doctor_id, day]);

@@ -12,11 +12,9 @@
     "author": "Youssef-Shehata",
     "license": "MIT",
     "dependencies": {
-        "axios": "^1.7.9",
         "dotenv": "^16.4.7",
         "express": "^4.21.2",
         "pg": "^8.13.1",
-        "pg-migrate": "^2.0.1",
         "ws": "^8.18.0"
     },
     "devDependencies": {

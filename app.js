@@ -9,12 +9,11 @@ import workinghoursRoutes from './api/routes/workinghoursRoutes.js';
 const app = express();
 app.use(cors());
 
-// Alternatively, allow only specific origins
 app.use(
     cors({
-        origin: 'http://localhost:3000', // Allow only your frontend
-        methods: ['GET', 'POST', 'PUT', 'DELETE'], // Allowed HTTP methods
-        credentials: true, // Allow cookies and credentials
+        origin:'http://localhost:3000', 
+        methods: ['GET', 'POST', 'PUT', 'DELETE'], 
+        credentials: true, 
     })
 );
 
