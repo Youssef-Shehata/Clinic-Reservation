@@ -11,13 +11,23 @@ import workinghoursRoutes from './api/routes/workinghoursRoutes.js';
 const app = express();
 app.use(cors());
 
+const allowedOrigins = [process.env.FRONTURL, 'http://localhost:3000'];
+
 app.use(
     cors({
-        origin:`${process.env.FRONTURL}`, 
+        origin: (origin, callback) => {
+            if (!origin || allowedOrigins.includes(origin)) {
+                callback(null, true);
+            } else {
+                callback(new Error('Not allowed by CORS'));
+            }
+        },
         methods: ['GET', 'POST', 'PUT', 'DELETE'], 
         credentials: true, 
     })
 );
+
+app.options('*', cors()); // Handle preflight requests
 
 app.use(express.json());
 
