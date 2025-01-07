@@ -8,7 +8,7 @@
         "migrate": "node-pg-migrate",
         "test": "test",
         "dev": "nodemon index.js",
-        "build": "node-pg-migrate up && node app.js"
+        "start": "npm run migrate up && node index.js"
     },
     "author": "Youssef-Shehata",
     "license": "MIT",
