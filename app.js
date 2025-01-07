@@ -4,6 +4,7 @@ import branchRoutes from './api/routes/branchRoutes.js';
 import sessionRoutes from './api/routes/sessionRoutes.js';
 import reservationRoutes from './api/routes/reservationRoutes.js';
 import cors from'cors';
+import "dotenv/config"
 
 import workinghoursRoutes from './api/routes/workinghoursRoutes.js';
 const app = express();
@@ -11,7 +12,7 @@ app.use(cors());
 
 app.use(
     cors({
-        origin:'http://localhost:3000', 
+        origin:`${process.env.FRONTURL}`, 
         methods: ['GET', 'POST', 'PUT', 'DELETE'], 
         credentials: true, 
     })
