@@ -12,7 +12,6 @@ const doctorController = {
     createDoctor: async (req, res) => {
         try {
             const doctorData = req.body;
-            console.log(req.body)
             const newDoctor = await doctorService.createDoctor(doctorData);
             res.status(201).json(newDoctor);
         } catch (error) {

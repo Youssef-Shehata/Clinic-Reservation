@@ -56,7 +56,6 @@ class QueryHandler {
 
 
     async findWHByTime(time) {
-        console.log(time)
         const query = `select * from workinghours where start_time <= $1::TIME AND end_time > $1::TIME;
 `;
 
@@ -65,7 +64,6 @@ class QueryHandler {
 
 
     async findWHByBranch(branch) {
-        console.log(branch)
         const query = `select * from workinghours w join branches b on w.branch_id=b.id where b.branch_name=$1 `;
         return this.executeQuery(query, [branch]);
     }
@@ -90,7 +88,6 @@ class QueryHandler {
         const firstName = doctor.split(' ')[0];
 
 
-        console.log("reserving", branch_id, doctor, date, time, session_id, firstName)
         const client = await this.pool.connect();
 
         try {
@@ -144,7 +141,6 @@ class QueryHandler {
     }
 
     async findReservationByDate(date) {
-        console.log(date)
         const query = `select * from reservations where date=$1 `;
         return this.executeQuery(query, [date]);
     }
@@ -159,7 +155,6 @@ class QueryHandler {
     async findTodaysSessions(sessionData) {
         const { date } = sessionData
 
-        console.log(date)
         const query = `
           select d.first_name,d.last_name, s.session_type, s.session_price ,r.time,b.branch_name
           from reservations r 
@@ -179,7 +174,6 @@ class QueryHandler {
 
     async findDoctorByBranchDayAndTime(doctorData) {
         const { branch_name, time, day, date } = doctorData
-        console.log("AAAAAAH", branch_name, time, day, date)
 
         const query = `
             SELECT d.first_name, d.last_name
@@ -207,13 +201,11 @@ class QueryHandler {
     }
     async updateDoctor(doctorData) {
         const { branch_id, doctor_id, start_time, end_time, days } = doctorData;
-        console.log(branch_id, start_time, end_time, days)
 
         const client = await this.pool.connect();
 
         try {
             for (const day of days) {
-                console.log(day)
                 const insertQuery = `
                   insert into workinghours (
                       branch_id, doctor_id, day, start_time, end_time

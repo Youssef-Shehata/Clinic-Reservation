@@ -48,7 +48,6 @@ socket.on('connection', async (ws) => {
 
     ws.on('message', async (message) => {
         const data = JSON.parse(message);
-        console.log('Received:', data);
 
         if (data.type === 'SELECT_DATE') {
             const date = new Date(data.date);
@@ -80,12 +79,9 @@ socket.on('connection', async (ws) => {
             }
         } else if (data.type === 'SELECT_BRANCH') {
             const day = new Date(data.date).getDay();
-            console.log("day", day)
             try {
 
-                console.log("data.brach", data.branch)
                 let whs = await queryHandler.findWHByBranchAndDay(data.branch, day);
-                console.log(whs)
                 const times = new Set()
                 for (const wh of whs) {
 
@@ -124,7 +120,6 @@ socket.on('connection', async (ws) => {
                 const date = new Date(data.date);
                 const day = date.getDay();
                 const doctors = await queryHandler.findDoctorByBranchDayAndTime({ branch_name: data.branch, day: day, time: data.time ,date:data.date});
-                console.log("docc", doctors)
                 const docs = doctors.map(d => d.first_name + " " + d.last_name)
                 ws.send(JSON.stringify({ type: 'DOCTORS', data: docs }));
             } catch (e) {
