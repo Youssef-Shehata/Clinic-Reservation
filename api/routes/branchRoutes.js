@@ -1,5 +1,7 @@
 import express from "express";
 import branchController from "../controllers/branchController.js";
+import validate from "../middleware/validate.js";
+import { createBranchSchema } from "../schemas/branchSchemas.js";
 
 const router = express.Router();
 
@@ -26,7 +28,7 @@ const router = express.Router();
  *       500:
  *         description: Server error
  */
-router.post("/", branchController.createBranch);
+router.post("/", validate(createBranchSchema), branchController.createBranch);
 
 /**
  * @swagger

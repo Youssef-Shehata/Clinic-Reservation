@@ -1,5 +1,7 @@
 import express from "express";
 import sessionController from "../controllers/sessionController.js";
+import validate from "../middleware/validate.js";
+import { addSessionSchema } from "../schemas/sessionSchemas.js";
 
 const router = express.Router();
 
@@ -44,7 +46,7 @@ router.get("/", sessionController.listSessions);
  *       500:
  *         description: Server error
  */
-router.post("/", sessionController.addSession);
+router.post("/", validate(addSessionSchema), sessionController.addSession);
 
 /**
  * @swagger

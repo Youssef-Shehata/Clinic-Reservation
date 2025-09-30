@@ -1,5 +1,10 @@
 import express from "express";
 import doctorController from "../controllers/doctorController.js";
+import validate from "../middleware/validate.js";
+import {
+  createDoctorSchema,
+  updateDoctorSchema,
+} from "../schemas/doctorSchemas.js";
 
 const router = express.Router();
 
@@ -30,7 +35,7 @@ const router = express.Router();
  *       500:
  *         description: Server error
  */
-router.post("/", doctorController.createDoctor);
+router.post("/", validate(createDoctorSchema), doctorController.createDoctor);
 
 /**
  * @swagger
@@ -111,6 +116,6 @@ router.get("/", doctorController.getAllDoctors);
  *       500:
  *         description: Server error
  */
-router.put("/:id", doctorController.updateDoctor);
+router.put("/:id", validate(updateDoctorSchema), doctorController.updateDoctor);
 
 export default router;

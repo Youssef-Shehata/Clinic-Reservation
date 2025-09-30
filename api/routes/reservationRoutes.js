@@ -1,5 +1,7 @@
 import express from "express";
 import reservationController from "../controllers/reservationController.js";
+import validate from "../middleware/validate.js";
+import { createReservationSchema } from "../schemas/reservationSchemas.js";
 
 const router = express.Router();
 
@@ -33,7 +35,11 @@ const router = express.Router();
  *       500:
  *         description: Server error
  */
-router.post("/", reservationController.createReservation);
+router.post(
+  "/",
+  validate(createReservationSchema),
+  reservationController.createReservation,
+);
 
 /**
  * @swagger

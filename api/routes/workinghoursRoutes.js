@@ -1,5 +1,11 @@
 import express from "express";
 import workinghoursController from "../controllers/workinghoursController.js";
+import validate from "../middleware/validate.js";
+import {
+  getByBranchSchema,
+  getByDaySchema,
+  getByTimeSchema,
+} from "../schemas/workinghoursSchemas.js";
 
 const router = express.Router();
 
@@ -28,60 +34,22 @@ const router = express.Router();
  *               items:
  *                 type: object
  */
-router.get("/branch", workinghoursController.getworkinghoursByBranch);
+router.get(
+  "/branch",
+  validate(getByBranchSchema),
+  workinghoursController.getworkinghoursByBranch,
+);
 
-/**
- * @swagger
- * /workinghours/day:
- *   get:
- *     summary: Get working hours by day
- *     tags: [Working Hours]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               day:
- *                 type: integer
- *     responses:
- *       201:
- *         description: Working hours for the day
- *         content:
- *           application/json:
- *             schema:
- *               type: array
- *               items:
- *                 type: object
- */
-router.get("/day", workinghoursController.getworkinghoursByDay);
+router.get(
+  "/day",
+  validate(getByDaySchema),
+  workinghoursController.getworkinghoursByDay,
+);
 
-/**
- * @swagger
- * /workinghours/time:
- *   get:
- *     summary: Get working hours by time
- *     tags: [Working Hours]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               time:
- *                 type: string
- *     responses:
- *       201:
- *         description: Working hours for the time
- *         content:
- *           application/json:
- *             schema:
- *               type: array
- *               items:
- *                 type: object
- */
-router.get("/time", workinghoursController.getworkinghoursByTime);
+router.get(
+  "/time",
+  validate(getByTimeSchema),
+  workinghoursController.getworkinghoursByTime,
+);
 
 export default router;
