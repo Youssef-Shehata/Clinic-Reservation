@@ -1,10 +1,81 @@
-import express from 'express';
-import reservationConroller from '../controllers/reservationController.js';
+import express from "express";
+import reservationController from "../controllers/reservationController.js";
 
 const router = express.Router();
 
-router.post('/', reservationConroller.createReservation)
-router.get('/', reservationConroller.getAllReservations);
-router.get('/date', reservationConroller.getReservationsByDate);
+/**
+ * @swagger
+ * /reservations:
+ *   post:
+ *     summary: Create a new reservation
+ *     tags: [Reservations]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               branch_id:
+ *                 type: integer
+ *               doctor:
+ *                 type: string
+ *               date:
+ *                 type: string
+ *                 format: date
+ *               time:
+ *                 type: string
+ *               session_id:
+ *                 type: integer
+ *     responses:
+ *       201:
+ *         description: Reservation created
+ *       500:
+ *         description: Server error
+ */
+router.post("/", reservationController.createReservation);
+
+/**
+ * @swagger
+ * /reservations:
+ *   get:
+ *     summary: Get all reservations
+ *     tags: [Reservations]
+ *     responses:
+ *       200:
+ *         description: List of reservations
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ */
+router.get("/", reservationController.getAllReservations);
+
+/**
+ * @swagger
+ * /reservations/date:
+ *   get:
+ *     summary: Get reservations by date
+ *     tags: [Reservations]
+ *     parameters:
+ *       - in: query
+ *         name: date
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: date
+ *     responses:
+ *       200:
+ *         description: List of reservations for the date
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ */
+router.get("/date", reservationController.getReservationsByDate);
 
 export default router;

@@ -1,161 +1,186 @@
+import logger from "../utils/logger.js";
 
 class QueryHandler {
-    constructor(pool) {
-        this.pool = pool;
+  constructor(pool) {
+    this.pool = pool;
+  }
+
+  async executeQuery(query, params = []) {
+    try {
+      const result = await this.pool.query(query, params);
+      return result.rows;
+    } catch (error) {
+      logger.error("Error executing query:", error);
+      throw error;
     }
+  }
 
-    async executeQuery(query, params = []) {
-        try {
-            const result = await this.pool.query(query, params);
-            return result.rows;
-        } catch (error) {
-            console.error('Error executing query:', error);
-            throw error;
-        }
-    }
+  async insert(table, data) {
+    const columns = Object.keys(data).join(", ");
+    const values = Object.values(data);
+    const placeholders = values.map((_, index) => `$${index + 1}`).join(", ");
 
-    async insert(table, data) {
-        const columns = Object.keys(data).join(', ');
-        const values = Object.values(data);
-        const placeholders = values.map((_, index) => `$${index + 1}`).join(', ');
+    const query = `insert into ${table} (${columns}) values (${placeholders}) returning *`;
+    return this.executeQuery(query, values);
+  }
 
-        const query = `insert into ${table} (${columns}) values (${placeholders}) returning *`;
-        return this.executeQuery(query, values);
-    }
+  async update(table, id, data) {
+    const updates = Object.keys(data)
+      .map((key, index) => `${key} = $${index + 1}`)
+      .join(", ");
+    const values = Object.values(data);
+    values.push(id);
 
-    async update(table, id, data) {
-        const updates = Object.keys(data)
-            .map((key, index) => `${key} = $${index + 1}`)
-            .join(', ');
-        const values = Object.values(data);
-        values.push(id);
+    const query = `update ${table} set ${updates} where id = $${values.length} returning *`;
+    return this.executeQuery(query, values);
+  }
 
-        const query = `update ${table} set ${updates} where id = $${values.length} returning *`;
-        return this.executeQuery(query, values);
-    }
+  async delete(table, id) {
+    const query = `delete  from ${table} where id = $1 returning *`;
+    return this.executeQuery(query, [id]);
+  }
 
-    async delete(table, id) {
-        const query = `delete  from ${table} where id = $1 returning *`;
-        return this.executeQuery(query, [id]);
-    }
+  async deleteWHByDoc(id) {
+    const query = `delete from workinghours where doctor_id = $1 returning *`;
+    return this.executeQuery(query, [id]);
+  }
 
-    async deleteWHByDoc(id) {
-        const query = `delete from workinghours where doctor_id = $1 returning *`;
-        return this.executeQuery(query, [id]);
-    }
+  async findById(table, id) {
+    const query = `select * from ${table} where id= $1`;
+    return this.executeQuery(query, [id]);
+  }
 
-    async findById(table, id) {
-        const query = `select * from ${table} where id= $1`;
-        return this.executeQuery(query, [id]);
-    }
+  async findAll(table) {
+    const query = `select * from ${table}`;
+    return this.executeQuery(query);
+  }
 
-    async findAll(table) {
-        const query = `select * from ${table}`;
-        return this.executeQuery(query);
-    }
+  async findWHByTime(time) {
+    const query = `select * from workinghours where start_time <= $1::TIME AND end_time > $1::TIME`;
 
+    return this.executeQuery(query, [time]);
+  }
 
-    async findWHByTime(time) {
-        const query = `select * from workinghours where start_time <= $1::TIME AND end_time > $1::TIME;
-`;
+  async findWHByBranch(branch) {
+    const query = `select * from workinghours w join branches b on w.branch_id=b.id where b.branch_name=$1 `;
+    return this.executeQuery(query, [branch]);
+  }
 
-        return this.executeQuery(query, [time]);
-    }
-
-
-    async findWHByBranch(branch) {
-        const query = `select * from workinghours w join branches b on w.branch_id=b.id where b.branch_name=$1 `;
-        return this.executeQuery(query, [branch]);
-    }
-
-
-    async findWHByDay(day) {
-        const query = `select * from workinghours where day=$1 `;
-        return this.executeQuery(query, [day]);
-    }
-    async findWHByBranchAndDay(branch, day) {
-        const query = `select w.start_time, w.end_time , r.time from workinghours w
+  async findWHByDay(day) {
+    const query = `select * from workinghours where day=$1 `;
+    return this.executeQuery(query, [day]);
+  }
+  async findWHByBranchAndDay(branch, day) {
+    const query = `select w.start_time, w.end_time , r.time from workinghours w
 
         left join branches b on w.branch_id=b.id 
         left join reservations r on r.workinghours_id = w.id
         where b.branch_name=$1 and w.day=$2`;
-        return this.executeQuery(query, [branch, day]);
+    return this.executeQuery(query, [branch, day]);
+  }
+  async insertReservation(resData) {
+    const { branch_id, doctor, date, time, session_id } = resData;
+
+    // Check for past dates
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (new Date(date) < today) {
+      throw new Error("Cannot make reservation for past dates");
     }
-    async insertReservation(resData) {
-        const { branch_id, doctor, date, time, session_id } = resData;
 
+    const firstName = doctor.split(" ")[0];
 
-        const firstName = doctor.split(' ')[0];
+    const client = await this.pool.connect();
 
+    try {
+      await client.query("BEGIN");
 
-        const client = await this.pool.connect();
-
-        try {
-            await client.query('BEGIN');
-
-            const doctorQuery = `
+      const doctorQuery = `
               SELECT id
               from doctors
               where first_name =$1;
             `;
-            const doctorResult = await client.query(doctorQuery, [firstName.trim().toLowerCase()]);
+      const doctorResult = await client.query(doctorQuery, [
+        firstName.trim().toLowerCase(),
+      ]);
 
-            if (doctorResult.rows.length === 0) {
-                throw new Error(`Doctor "${doctor}" not found`);
-            }
+      if (doctorResult.rows.length === 0) {
+        throw new Error(`Doctor "${doctor}" not found`);
+      }
 
-            const doctor_id = doctorResult.rows[0].id;
+      const doctor_id = doctorResult.rows[0].id;
 
-            const dayOfWeek = new Date(date).getDay();
-            const workingHoursQuery = `
+      const dayOfWeek = new Date(date).getDay();
+      const workingHoursQuery = `
                   SELECT id
                   from workinghours
                   where doctor_id = $1
                     AND branch_id = $2
                     AND day = $3;
                 `;
-            const workingHoursResult = await client.query(workingHoursQuery, [doctor_id, branch_id, dayOfWeek]);
+      const workingHoursResult = await client.query(workingHoursQuery, [
+        doctor_id,
+        branch_id,
+        dayOfWeek,
+      ]);
 
-            if (workingHoursResult.rows.length === 0) {
-                throw new Error(`No working hours found for doctor "${doctor}" at branch "${branch_id}" on day "${dayOfWeek}"`);
-            }
+      if (workingHoursResult.rows.length === 0) {
+        throw new Error(
+          `No working hours found for doctor "${doctor}" at branch "${branch_id}" on day "${dayOfWeek}"`,
+        );
+      }
 
-            const workinghours_id = workingHoursResult.rows[0].id;
+      const workinghours_id = workingHoursResult.rows[0].id;
 
-            const insertQuery = `
+      const checkQuery = `
+                SELECT 1 from reservations where workinghours_id = $1 and date = $2 and time = $3
+            `;
+      const checkResult = await client.query(checkQuery, [
+        workinghours_id,
+        date,
+        time,
+      ]);
+      if (checkResult.rows.length > 0) {
+        throw new Error("Time slot already booked");
+      }
+
+      const insertQuery = `
       insert into reservations (workinghours_id, session_id, date, time)
       values($1, $2, $3, $4);
     `;
-            await client.query(insertQuery, [workinghours_id, session_id, date, time]);
+      await client.query(insertQuery, [
+        workinghours_id,
+        session_id,
+        date,
+        time,
+      ]);
 
-            await client.query('COMMIT');
-            console.log('Reservation inserted successfully');
-            return { message: 'Working hours added successfully' };
-        } catch (error) {
-            await client.query('ROLLBACK');
-            console.error('Error inserting reservation:', error);
-            throw error;
-        } finally {
-            client.release();
-        }
+      await client.query("COMMIT");
+      logger.info("Reservation inserted successfully");
+      return { message: "Working hours added successfully" };
+    } catch (error) {
+      await client.query("ROLLBACK");
+      logger.error("Error inserting reservation:", error);
+      throw error;
+    } finally {
+      client.release();
     }
+  }
 
-    async findReservationByDate(date) {
-        const query = `select * from reservations where date=$1 `;
-        return this.executeQuery(query, [date]);
-    }
+  async findReservationByDate(date) {
+    const query = `select * from reservations where date=$1 `;
+    return this.executeQuery(query, [date]);
+  }
 
-    async findAllReservations() {
-        const query = `select * from reservations  `;
-        return this.executeQuery(query, []);
-    }
+  async findAllReservations() {
+    const query = `select * from reservations  `;
+    return this.executeQuery(query, []);
+  }
 
+  async findTodaysSessions(sessionData) {
+    const { date } = sessionData;
 
-
-    async findTodaysSessions(sessionData) {
-        const { date } = sessionData
-
-        const query = `
+    const query = `
           select d.first_name,d.last_name, s.session_type, s.session_price ,r.time,b.branch_name
           from reservations r 
           join workinghours w on w.id = r.workinghours_id
@@ -164,18 +189,13 @@ class QueryHandler {
           JOIN sessions s ON s.id = r.session_id 
           where r.date = $1
             `;
-        return this.executeQuery(query, [date]);
-    }
+    return this.executeQuery(query, [date]);
+  }
 
+  async findDoctorByBranchDayAndTime(doctorData) {
+    const { branch_name, time, day, date } = doctorData;
 
-
-
-
-
-    async findDoctorByBranchDayAndTime(doctorData) {
-        const { branch_name, time, day, date } = doctorData
-
-        const query = `
+    const query = `
             SELECT d.first_name, d.last_name
             from doctors d
             JOIN workinghours w ON d.id = w.doctor_id
@@ -193,56 +213,60 @@ class QueryHandler {
               );
           `;
 
+    return this.executeQuery(query, [branch_name, day, time, date]);
+  }
+  async updateDoctor(doctorData) {
+    const { branch_id, doctor_id, start_time, end_time, days } = doctorData;
 
-        return this.executeQuery(query, [branch_name, day, time, date]);
+    const client = await this.pool.connect();
 
-
-
-    }
-    async updateDoctor(doctorData) {
-        const { branch_id, doctor_id, start_time, end_time, days } = doctorData;
-
-        const client = await this.pool.connect();
-
-        try {
-            for (const day of days) {
-                const insertQuery = `
+    try {
+      for (const day of days) {
+        const insertQuery = `
                   insert into workinghours (
                       branch_id, doctor_id, day, start_time, end_time
                   )
                   values ($1, $2, $3, $4, $5);
                 `;
-                const insertValues = [branch_id, doctor_id, days, start_time, end_time];
-                await client.query(insertQuery, insertValues);
-            }
+        const insertValues = [branch_id, doctor_id, days, start_time, end_time];
+        await client.query(insertQuery, insertValues);
+      }
 
-            await client.query('COMMIT');
-            return { message: 'Working hours updated successfully' };
-        } catch (error) {
-            await client.query('ROLLBACK');
-            console.error('Transaction failed:', error.message);
+      await client.query("COMMIT");
+      return { message: "Working hours updated successfully" };
+    } catch (error) {
+      await client.query("ROLLBACK");
+      logger.error("Transaction failed:", error.message);
 
-            if (error.code === '23505') {
-                throw new Error('Doctor is already assigned to this branch on one of the specified days');
-            }
+      if (error.code === "23505") {
+        throw new Error(
+          "Doctor is already assigned to this branch on one of the specified days",
+        );
+      }
 
-            throw error;
-        } finally {
-            client.release();
-        }
+      throw error;
+    } finally {
+      client.release();
     }
+  }
 
+  async insertDoctor(doctorData) {
+    const {
+      first_name,
+      last_name,
+      img_url,
+      email,
+      phone_number,
+      password,
+      doctor_id,
+      branches,
+    } = doctorData;
 
+    const client = await this.pool.connect();
 
-    async insertDoctor(doctorData) {
-        const { first_name, last_name, img_url, email, phone_number, password, doctor_id, branches } = doctorData;
-
-
-        const client = await this.pool.connect();
-
-        try {
-            await client.query('BEGIN');
-            const addDoctorQuery = `
+    try {
+      await client.query("BEGIN");
+      const addDoctorQuery = `
                   insert into doctors(
                     id,
                     first_name,
@@ -255,55 +279,69 @@ class QueryHandler {
                   values ($1, $2, $3, $4, $5, $6,$7);
                 `;
 
-            const docValues = [doctor_id, first_name, last_name, img_url, email, phone_number, password];
-            await client.query(addDoctorQuery, docValues);
+      const docValues = [
+        doctor_id,
+        first_name,
+        last_name,
+        img_url,
+        email,
+        phone_number,
+        password,
+      ];
+      await client.query(addDoctorQuery, docValues);
 
-
-            for (const branch of branches) {
-                const { branch_id, start_time, end_time, days } = branch;
-                for (const day of days) {
-                    const conflictQuery = `
+      for (const branch of branches) {
+        const { branch_id, start_time, end_time, days } = branch;
+        for (const day of days) {
+          const conflictQuery = `
                           select 1
                           from workinghours
                           where doctor_id = $1
                             AND day = $2;
                         `;
-                    const conflictResult = await client.query(conflictQuery, [doctor_id, day]);
+          const conflictResult = await client.query(conflictQuery, [
+            doctor_id,
+            day,
+          ]);
 
-                    if (conflictResult.rows.length > 0) {
-                        throw new Error(`Doctor is already assigned to another branch on day ${day}`);
-                    }
+          if (conflictResult.rows.length > 0) {
+            throw new Error(
+              `Doctor is already assigned to another branch on day ${day}`,
+            );
+          }
 
-                    const insertQuery = `
+          const insertQuery = `
                       insert into workinghours (
                           branch_id, doctor_id, day, start_time, end_time
                       )
                       values ($1, $2, $3, $4, $5);
                     `;
-                    const insertValues = [branch_id, doctor_id, day, start_time, end_time];
-                    await client.query(insertQuery, insertValues);
-                }
-            }
-
-            await client.query('COMMIT');
-            return { message: 'Working hours added successfully' };
-        } catch (error) {
-            await client.query('ROLLBACK');
-            console.error('Transaction failed:', error.message);
-
-            //if (error.code === '23505') { // PostgreSQL error code for unique violation
-            //   throw new Error('Doctor is already assigned to this branch on one of the specified days');
-            //}
-
-            throw error;
-        } finally {
-            client.release();
+          const insertValues = [
+            branch_id,
+            doctor_id,
+            day,
+            start_time,
+            end_time,
+          ];
+          await client.query(insertQuery, insertValues);
         }
+      }
+
+      await client.query("COMMIT");
+      return { message: "Working hours added successfully" };
+    } catch (error) {
+      await client.query("ROLLBACK");
+      logger.error("Transaction failed:", error.message);
+
+      //if (error.code === '23505') { // PostgreSQL error code for unique violation
+      //   throw new Error('Doctor is already assigned to this branch on one of the specified days');
+      //}
+
+      throw error;
+    } finally {
+      client.release();
     }
-
-
-
-
+  }
 }
 
 export default QueryHandler;
